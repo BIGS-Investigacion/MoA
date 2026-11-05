@@ -27,10 +27,9 @@ DATASETS = [
     # External datasets
     "BreastHist",
     "CervixCyto",
-    "ColoHisto",
+    "ColoHist",
     "LungHist",
     "ProstateHist",
-    "MIDOG22"
 ]
 
 
@@ -46,8 +45,8 @@ def num_environments(dataset_name):
 
 
 class MultipleDomainDataset:
-    N_STEPS = 5001  # Default, subclasses may override
-    CHECKPOINT_FREQ = 200  # Default, subclasses may override
+    N_STEPS = 1501  # Default, subclasses may override
+    CHECKPOINT_FREQ = 100  # Default, subclasses may override
     N_WORKERS = 8  # Default, subclasses may override
     ENVIRONMENTS = None  # Subclasses should override
     INPUT_SHAPE = None  # Subclasses should override
@@ -272,10 +271,10 @@ class CervixCyto(MultipleEnvironmentImageFolder):
         self.dir = os.path.join(root, "CervixCyto/")
         super().__init__(self.dir)
 
-class ColoHisto(MultipleEnvironmentImageFolder):
+class ColoHist(MultipleEnvironmentImageFolder):
     ENVIRONMENTS = ["Chaoyang", "EBHI-SEG", "Kather", "LC25000"]
     def __init__(self, root):
-        self.dir = os.path.join(root, "ColoHisto/")
+        self.dir = os.path.join(root, "ColoHist/")
         super().__init__(self.dir)
 
 class LungHist(MultipleEnvironmentImageFolder):
@@ -288,10 +287,4 @@ class ProstateHist(MultipleEnvironmentImageFolder):
     ENVIRONMENTS = ["CrowdedGleason", "Gleason2019", "Gleason_CNN", "SICAPv2"]
     def __init__(self, root):
         self.dir = os.path.join(root, "ProstateHist/")
-        super().__init__(self.dir)
-
-class MIDOG22(MultipleEnvironmentImageFolder):
-    ENVIRONMENTS = ["can_cmct", "can_lc", "can_lymph", "hum_bc", "hum_nt"]
-    def __init__(self, root):
-        self.dir = os.path.join(root, "MIDOG22/")
         super().__init__(self.dir)
