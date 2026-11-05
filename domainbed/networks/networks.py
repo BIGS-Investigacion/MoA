@@ -59,13 +59,14 @@ class ResNet(torch.nn.Module):
     To customize or add a new backbone, see the `get_backbone` function in backbones.py.
     """
 
-    def __init__(self, input_shape, hparams,args):
+    def __init__(self, input_shape, hparams, args=None):
         super(ResNet, self).__init__()
         self.network, self.n_outputs = get_backbone(
             hparams.model,
             preserve_readout=False,
             pretrained=hparams.pretrained,
-            r = args.r
+            r=getattr(args, "r", 4),
+            checkpoint_path=getattr(args, "checkpoint_path", None),
         )
 
         # adapt number of channels
@@ -181,7 +182,7 @@ class ContextNet(nn.Module):
         return self.context_net(x)
 
 
-def Featurizer(input_shape, hparams,args):
+def Featurizer(input_shape, hparams, args=None):
     """Auto-select an appropriate featurizer for the given input shape."""
     if len(input_shape) == 1:
         return MLP(input_shape[0], 128, hparams)

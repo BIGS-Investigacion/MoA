@@ -6,12 +6,13 @@ dataset=${3:-"PACS"}
 model=${4:-"nf_vitbase_moek_every_qkv_new"}
 
 # hparams range
-n_hparams_from=${5:-5}
-n_hparams=${6:-10}
+n_hparams_from=${5:-0}
+n_hparams=${6:-20}
 
 seed=${7:-42}
 n_trials=${8:-3}
 gpu_id=${9:-0}
+checkpoint_path=${10:-/home/pytorch-models/conch_chkpt.bin}
 
 # jobs management
 hparams_range=$(($n_hparams - $n_hparams_from))
@@ -67,7 +68,8 @@ do
             --hparams_seed $hparams_seed \
             --es_val=-1 \
             --lodoval \
-            --holdout_fraction=0.0
+            --holdout_fraction=0.0 \
+            --checkpoint_path "$checkpoint_path"
 
         if [ $? -eq 0 ]; then
             touch "$output_dir/done"

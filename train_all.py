@@ -37,6 +37,7 @@ def main():
         help="Trial number (used for seeding split_dataset and random_hparams).",
     )
     parser.add_argument("--r", type=int, default=4, help="Rank of adapter.")
+    parser.add_argument("--checkpoint_path", type=str, default=None)
     parser.add_argument("--seed", type=int, default=0, help="Seed for everything else")
     parser.add_argument("--steps", type=int, default=None)
     parser.add_argument("--attention", type=bool, default=None)

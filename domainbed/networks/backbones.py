@@ -5,6 +5,7 @@ import torch
 import torch.nn as nn
 import torchvision.models
 
+DEFAULT_CONCH_CHECKPOINT_PATH = "/home/pytorch-models/conch_chkpt.bin"
 
 class Identity(nn.Module):
     """An identity layer"""
@@ -27,7 +28,7 @@ def torchhub_load(repo, model, **kwargs):
     return network
 
 
-def get_backbone(name, preserve_readout, pretrained, r=4):
+def get_backbone(name, preserve_readout, pretrained, r=4, checkpoint_path=None):
     # print(r)
     if not pretrained:
         assert name in ["resnet50", "swag_regnety_16gf"], "Only RN50/RegNet supports non-pretrained network"
@@ -112,7 +113,14 @@ def get_backbone(name, preserve_readout, pretrained, r=4):
         from domainbed.models.lora.lora_util import inject_trainable_moe_kronecker_new
         from conch.open_clip_custom import create_model_from_pretrained
 
-        network, _ = create_model_from_pretrained("conch_ViT-B-16", checkpoint_path="/home/jesferrom/pytorch-models/conch_chkpt.bin")
+        network, _ = create_model_from_pretrained(
+            "conch_ViT-B-16",
+            checkpoint_path=(
+                DEFAULT_CONCH_CHECKPOINT_PATH
+                if checkpoint_path is None
+                else checkpoint_path
+            ),
+        )
 
         network.visual.use_attentional_pool_contrast = True
         network.visual.use_attentional_pool_caption = False
