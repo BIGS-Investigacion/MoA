@@ -25,7 +25,7 @@ Every `trial_seed` is treated as an independent experiment throughout the pipeli
 
 ```bash
 bash scripts/sweep.sh "$Name" "$DATA_DIR" "$Dataset" "$Model" \
-    "$N_hparams_from" "$N_hparams" "$Seed" "$N_Trials" 0
+    "$N_hparams_from" "$N_hparams" "$Seed" "$N_Trials" 0 "$Checkpoint_path"
 ```
 
 Positional arguments:
@@ -71,7 +71,7 @@ For every (dataset, algorithm, model, trial_seed, test_env), this step picks the
 Only `hparams_seed` values that have results for the complete set of validation domains are compared, to keep the comparison fair.
 
 ```bash
-python 1-get_best_lodoval.py \
+python -m domainbed.scripts.lodoval.1-get_best_lodoval \
     "sweep_output/**/results.jsonl" \
     --metric loss \
     --out Best_Hparams
@@ -94,23 +94,25 @@ One `train_all.py` run is launched for each unique (dataset, algorithm, model, t
 
 `run_best_hparams_moa.py` takes a single CSV. Since step 1 writes one `best.csv` per (dataset, algorithm, model), run this step once per file (or concatenate them first).
 
-Use `--output-dir FINAL_RESULTS` so that step 3 finds the logs with its default `--data_dir`.
-
 ### On Slurm (one `sbatch` per run)
 
 Run it from the login node:
 
 ```bash
-python 2-run_best_hparams.py "$csv_path" \
+python -m domainbed.scripts.lodoval.2-run_best_hparams "$csv_path" \
     --name "$Name" \
-    --data-dir "$DATA_DIR" \
+    --data-dir "$Data_dir"
     --output-dir FINAL_RESULTS \
     --slurm \
     --partition gpu \
     --gres gpu:1 \
     --cpus-per-task 8 \
     --mem 32G \
-    --time 12:00:00
+    --time 12:00:00 \
+    --seed 42 \
+    --l-aux \
+    --stop-on-error \
+    --extra="--extra_metrics --holdout_fraction 0.2"
 ```
 
 Slurm-specific options: `--job-prefix`, `--log-dir` (default `slurm_logs`), `--account`, `--sbatch-extra "<extra sbatch args>"`, and `--setup-cmd` (commands run before training inside each job; by default it activates the `MoA` conda environment).
@@ -120,10 +122,14 @@ Slurm-specific options: `--job-prefix`, `--log-dir` (default `slurm_logs`), `--a
 Runs are executed sequentially with the current Python interpreter (`--python` to change it).
 
 ```bash
-python run_best_hparams_moa.py "$csv_path" \
+python -m domainbed.scripts.lodoval.2-run_best_hparams "$csv_path" \
     --name "$Name" \
     --data-dir "$DATA_DIR" \
-    --output-dir FINAL_RESULTS
+    --output-dir FINAL_RESULTS \
+    --seed 42 \
+    --l-aux \
+    --stop-on-error \
+    --extra="--extra_metrics --holdout_fraction 0.2"
 ```
 
 Notes:
@@ -131,8 +137,7 @@ Notes:
 - Add `--dry-run` to print the commands (or the `sbatch` calls) without running anything.
 - `--stop-on-error` stops at the first failure (default: keep going and report the failures at the end).
 - Filters (`--datasets`, `--algorithms`, `--models`, `--trial-seeds`, `--test-envs`) restrict which rows of the CSV are launched.
-- Other options passed through to `train_all.py`: `--seed` (default `1`; it is not in the CSV), `--es-val` (default `6`, whereas the sweep used `-1`), `--no-l-aux` (to drop `--l_aux`), `--model` (to force the model name) and `--extra "<args>"` for anything else.
-- There is no `--skip-existing`: re-running the script launches every selected run again.
+- `--holdout_fraction 0.2` holds out 20% of the training data as a validation set to select the best epoch.
 
 ## 3. Get final results
 
@@ -141,21 +146,19 @@ Reads every `results.jsonl` under `--data_dir`, keeps the records logged at `--s
 ```bash
 python 3-get_final_results.py \
     --data_dir FINAL_RESULTS \
-    --step 1500 \
+    --select loss \
     --out Final_Results/results.csv
 ```
 
 Notes:
 
-- `--step` must be a step that the final runs actually log (default `1500`).
-- `--metrics` selects which metrics to report (default: `acc bacc f1 f1_pos0 f1_pos1 auroc`).
 - The script expects logs with a **single** test environment, i.e. the final runs of step 2 without `--lodoval`. It fails if it finds logs with more than one, so do not point it at the sweep output.
 - If several rows share the same index (e.g. a run was executed twice), a warning is printed with the repeated rows.
 - `--out` is optional; the parent folder is created if it does not exist.
 
 ## 4. Get summary table
 
-Averages over test domains within each seed, then aggregates over seeds (mean or median ± standard error) and writes a LaTeX table with the best result per dataset in bold. Requires `\usepackage{booktabs}` and `\usepackage{multirow}`.
+Averages over test domains within each trial_seed, then aggregates over trial_seeds (mean or median ± standard error) and writes a LaTeX table with the best result per dataset in bold. Requires `\usepackage{booktabs}` and `\usepackage{multirow}`.
 
 ```bash
 python 4-get_table.py \
