@@ -9,10 +9,10 @@ One `python train_all.py <Name> ...` is launched for each unique combination of
 request exactly the same thing, it is executed only once.
 
 Example (local):
-  python 2-run_best_hparams best.csv --name Final --dry-run
+  domainbed.scripts.lodoval.2-run_best_hparams best.csv --name Final --dry-run
 
 Example (Slurm, one sbatch per run, from the login node):
-  python 2-run_best_hparams best.csv --name Final \
+  domainbed.scripts.lodoval.2-run_best_hparams best.csv --name Final \
       --slurm --partition gpu --gres gpu:1 --time 12:00:00 --mem 32G --dry-run
 """
 import argparse
@@ -45,7 +45,7 @@ def main():
     p = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    p.add_argument("csv", help="CSV from lodo_select.py (--out)")
+    p.add_argument("csv", help="CSV from 1-get_best_lodoval (--out)")
 
     # Framework
     p.add_argument("--name", default="Test",
@@ -53,11 +53,10 @@ def main():
     p.add_argument("--script", default="train_all.py")
     p.add_argument("--python", default=None,
                    help="Interpreter (default: the current one; with --slurm 'python')")
-    p.add_argument("--data-dir", default="/home/jesferrom/datasets/DG")
-    p.add_argument("--output-dir", default="TRAIN_OUTPUT")
-    p.add_argument("--seed", type=int, default=1,
-                   help="Main seed (it is not in the CSV)")
-    p.add_argument("--es-val", type=int, default=6)
+    p.add_argument("--data-dir", default="/home/datasets")
+    p.add_argument("--output-dir", default="FINAL_RESULTS")
+    p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--es-val", type=int, default=-1)
     p.add_argument("--l-aux", action=argparse.BooleanOptionalAction, default=True,
                    help="Passes --l_aux (disable with --no-l-aux)")
     p.add_argument("--lodoval", action="store_true",
@@ -68,7 +67,7 @@ def main():
     p.add_argument("--extra", default="",
                    help="Extra arguments for train_all.py, in quotes")
 
-    # Flag names in the new framework (adjust them if they differ)
+    # Flag names in the new framework
     p.add_argument("--test-env-flag", default="--test_envs",
                    help="Flag to set the test env. Pass '' to not send it "
                         "if train_all.py already loops over all environments")

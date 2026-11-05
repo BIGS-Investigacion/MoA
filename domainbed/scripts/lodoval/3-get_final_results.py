@@ -7,14 +7,14 @@ import pandas as pd
 
 SCALAR_METRICS = ["acc", "bacc", "f1", "f1_pos0", "f1_pos1", "auroc"]
 EXTRA_METRICS = ["loss", "macro_sensitivity", "macro_specificity"]
-PER_CLASS_METRICS = ["sensitivity", "specificity"]  # en el log son dicts {clase: valor}
-MINIMIZE = {"loss"}  # métricas de validación que se minimizan
+PER_CLASS_METRICS = ["sensitivity", "specificity"]  # in the log they are dicts {class: value}
+MINIMIZE = {"loss"}  # validation metrics that are minimized
 
 
 def _flatten_per_class(rec):
     """env0_in_sensitivity = {"0": a, "1": b} -> env0_in_sensitivity_c0, ..._c1.
 
-    Acepta dict (claves str o int tras el JSON) o lista.
+    Accepts a dict (str or int keys after JSON) or a list.
     """
     for key in list(rec):
         if key.endswith(tuple(f"_{m}" for m in PER_CLASS_METRICS)) \
@@ -27,7 +27,7 @@ def _flatten_per_class(rec):
 
 
 def get_data(data_dir):
-    """Lee TODOS los steps de cada results.jsonl."""
+    """Read ALL the steps from every results.jsonl."""
     rows = []
     for path in Path(data_dir).rglob("results.jsonl"):
         with path.open("r", encoding="utf-8") as f:
@@ -40,13 +40,13 @@ def get_data(data_dir):
                 rows.append(rec)
 
     if not rows:
-        raise ValueError(f"No hay results.jsonl con datos en {data_dir}")
+        raise ValueError(f"No results.jsonl with data in {data_dir}")
 
     df = pd.json_normalize(rows, sep=".")
 
-    # Sin --lodoval, real_test_envs tiene un solo entorno
+    # Without --lodoval, real_test_envs has a single environment
     if (df["args.real_test_envs"].apply(len) != 1).any():
-        raise ValueError("Hay logs con más de un test env (¿son de lodoval?).")
+        raise ValueError("Some logs have more than one test env (are they from lodoval?).")
 
     df["test_env"] = df["args.real_test_envs"].str[0]
     df["model"] = df["hparams.model"]
@@ -54,7 +54,7 @@ def get_data(data_dir):
 
 
 def add_val_metric(df, metric):
-    """val_metric = media de env{j}_out_{metric} sobre los dominios j != test_env."""
+    """val_metric = mean of env{j}_out_{metric} over the domains j != test_env."""
     df = df.copy()
     df["val_metric"] = float("nan")
     for te, idx in df.groupby("test_env").groups.items():
@@ -63,19 +63,19 @@ def add_val_metric(df, metric):
                 and int(m.group(1)) != te]
         if not cols:
             raise ValueError(
-                f"No hay columnas env*_out_{metric} para test_env={te}. "
-                "¿Se entrenó con rich_eval (--lodoval o --extra_metrics) "
-                "y holdout_fraction > 0?")
+                f"No env*_out_{metric} columns for test_env={te}. "
+                "Was it trained with rich_eval (--lodoval or --extra_metrics) "
+                "and holdout_fraction > 0?")
         df.loc[idx, "val_metric"] = df.loc[idx, cols].mean(axis=1)
     return df
 
 
 def select_best_step(df, metric):
-    """Una fila por (results.jsonl, test_env): el step con mejor validación.
+    """One row per (results.jsonl, test_env): the step with the best validation.
 
-    Un mismo results.jsonl puede contener varios test_env (main.py los recorre
-    en un solo proceso), y el step se reinicia en cada uno. Por eso se agrupa
-    por ambos. En empate se queda el step más temprano.
+    A single results.jsonl can contain several test_envs (main.py loops over
+    them in one process), and the step restarts for each one. That is why we
+    group by both. In case of a tie, the earliest step is kept.
     """
     df = add_val_metric(df, metric)
     df = df.dropna(subset=["val_metric"]).sort_values(
@@ -86,7 +86,7 @@ def select_best_step(df, metric):
 
 
 def add_test_metrics(df, metrics):
-    """Copia env{te}_in_{m} -> test_{m}; incluye sensibilidad/especificidad por clase."""
+    """Copy env{te}_in_{m} -> test_{m}; includes per-class sensitivity/specificity."""
     classes = sorted({
         int(m.group(1)) for c in df.columns
         if (m := re.search(r"_(?:sensitivity|specificity)_c(\d+)$", c))
@@ -122,7 +122,7 @@ def print_table(df, metrics):
 
     dups = table.index.duplicated(keep=False)
     if dups.any():
-        print(f"AVISO: {dups.sum()} filas con índice repetido:")
+        print(f"WARNING: {dups.sum()} rows with a repeated index:")
         print(table[dups])
 
     with pd.option_context("display.max_rows", None,
@@ -136,14 +136,14 @@ def print_table(df, metrics):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data_dir", type=str, default="FINAL_RESULTS_v")
+    parser.add_argument("--data_dir", type=str, default="FINAL_RESULTS")
     parser.add_argument("--metrics", nargs="+",
                         default=SCALAR_METRICS + EXTRA_METRICS,
-                        help="Métricas de test a reportar")
-    parser.add_argument("--select", default="bacc",
+                        help="Test metrics to report")
+    parser.add_argument("--select", default="loss",
                         choices=SCALAR_METRICS + EXTRA_METRICS,
-                        help="Métrica de validación para elegir el step "
-                             "(loss se minimiza, el resto se maximiza)")
+                        help="Validation metric used to pick the step "
+                             "(loss is minimized, the rest are maximized)")
     parser.add_argument("--out", type=str, default=None)
     args = parser.parse_args()
 
@@ -153,7 +153,7 @@ def main():
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         table.reset_index().to_csv(args.out, index=False)
-        print(f"CSV guardado en {args.out}")
+        print(f"CSV saved to {args.out}")
 
 
 if __name__ == "__main__":
