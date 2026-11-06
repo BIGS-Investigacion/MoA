@@ -32,7 +32,7 @@ The domain-shift analyses ([`dshift_analysis`](https://github.com/BIGS-Investiga
 git clone https://github.com/BIGS-Investigacion/MoA.git
 cd MoA
 
-conda env create -n MoA python=3.11.11
+conda create -n MoA python=3.11.11
 conda activate MoA
 
 pip install torch==2.7.0 torchvision==0.22.0 \
@@ -85,8 +85,8 @@ The full pipeline has five steps. Details and all options are in [`domainbed/scr
 | 0 | `scripts/sweep.sh` | Sweep logs (`results.jsonl`) |
 | 1 | `domainbed.scripts.lodoval.1-get_best_lodoval` | `best.csv` with the best `hparams_seed` per (dataset, algorithm, model, trial_seed, test_env) |
 | 2 | `domainbed.scripts.lodoval.2-run_best_hparams` | Final runs with the best hparams (local or Slurm) |
-| 3 | `3-get_final_results.py` | One row per run, at a fixed step |
-| 4 | `4-get_table.py` | LaTeX table |
+| 3 | `domainbed.scripts.lodoval.3-get_final_results.py` | One row per run, at a fixed step |
+| 4 | `domainbed.scripts.lodoval.4-get_table.py` | LaTeX table |
 
 Instead of training every combination of 1 and 2 held-out domains, the sweep only trains the combinations of **2** held-out domains (`--lodoval`). Each run provides validation and test results for both choices of test domain. Every `trial_seed` is treated as an independent experiment.
 
