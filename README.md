@@ -99,14 +99,14 @@ bash scripts/sweep.sh "$Name" "$DATA_DIR" "$Dataset" "$Model" \
 
 ## Citation
 
-If you use this code, please cite MoA:
+If you use this code, please cite our paper:
 
 ```bibtex
-@article{lee2023domain,
-  title={Domain Generalization Using Large Pretrained Models with Mixture-of-Adapters},
-  author={Lee, Gyuseong and Jang, Wooseok and Kim, Jin Hyeon and Jung, Jaewoo and Kim, Seungryong},
-  journal={arXiv preprint arXiv:2310.11031},
-  year={2023}
+@article{fernandez2026domainshift,
+  title   = {Domain Generalization in Computational Pathology: Analyzing Shifts and Benchmarking Methods},
+  author  = {Fernández, Jesús and Pachón, Rafael and Bhushan, Megha and Domínguez, Francisco J. and García, Jorge and Macías, Laura},
+  journal = {Journal of Imaging Informatics in Medicine},
+  year    = {Under review}
 }
 ```
 
