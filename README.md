@@ -1,8 +1,7 @@
 # Domain Generalization in Computational Pathology: MoA
 
 > Modified version of MoA (Mixture-of-Adapters) used to evaluate domain generalization methods in histopathology.
-> Original work: [Domain Generalization Using Large Pretrained Models with Mixture-of-Adapters](https://arxiv.org/abs/2310.11031) (WACV 2025) | [Project Page](https://ku-cvlab.github.io/MoA/)
-> Part of the comparison of the [DomainBed](https://github.com/BIGS-Investigacion/DomainBed) repository, extended for computational pathology.
+> Built on the [original MoA repository](https://github.com/KU-CVLAB/MoA) and part of the [DomainBed](https://github.com/BIGS-Investigacion/DomainBed) pathology benchmark.
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19471815.svg)](https://doi.org/10.5281/zenodo.19471815)
 
